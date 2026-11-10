@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Breakwater",
+  "version": "0.1.7",
+  "description": "AI-powered content filter: lowers hostility in your feeds without cutting you off from the world. All memory stays on your device.",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "src/core/util.js",
+      "src/core/extract.js",
+      "src/core/settings.js",
+      "src/core/heuristics.js",
+      "src/core/policy.js",
+      "src/core/memory.js",
+      "src/core/classifier.js",
+      "src/background/core.js"
+    ]
+  },
+  "action": {
+    "default_popup": "src/ui/popup.html",
+    "default_title": "Breakwater"
+  },
+  "options_ui": {
+    "page": "src/ui/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.youtube.com/*",
+        "https://*.x.com/*",
+        "https://*.twitter.com/*",
+        "https://*.google.com/*"
+      ],
+      "js": [
+        "src/core/util.js",
+        "src/core/heuristics.js",
+        "src/core/policy.js",
+        "src/core/settings.js",
+        "src/adapters/registry.js",
+        "src/adapters/youtube.js",
+        "src/adapters/twitter_x.js",
+        "src/adapters/google.js",
+        "src/content/ui.js",
+        "src/content/scanner.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "breakwater@breakwater.community",
+      "strict_min_version": "121.0"
+    }
+  }
+}

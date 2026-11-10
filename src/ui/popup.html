@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Breakwater</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>body { width: 340px; }</style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card row spread">
+        <div>
+          <h1>Breakwater</h1>
+          <div class="muted" id="mode">…</div>
+        </div>
+        <div class="toggle" id="pause" title="Pause / resume filtering"></div>
+      </div>
+
+      <div class="card">
+        <div class="row spread" style="margin-bottom:8px">
+          <strong>Today</strong>
+          <span class="muted" id="budgetText"></span>
+        </div>
+        <div class="bar" style="margin-bottom:10px"><div id="budgetBar" style="width:0%"></div></div>
+        <div class="row spread">
+          <div class="row" style="gap:14px">
+            <div><span class="stat stat-warn" id="stWarn">0</span><div class="muted">warned</div></div>
+            <div><span class="stat" id="stCollapse">0</span><div class="muted">hidden</div></div>
+            <div><span class="stat stat-danger" id="stHide">0</span><div class="muted">blocked</div></div>
+          </div>
+          <button id="openOptions">Settings</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Sites</label>
+        <div class="row" id="sites"></div>
+      </div>
+
+      <div class="card">
+        <label>Scan a link right now</label>
+        <div class="row">
+          <input type="text" id="scanInput" placeholder="https://…" />
+          <button class="primary" id="scanBtn">Scan</button>
+        </div>
+        <div id="scanOut"></div>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

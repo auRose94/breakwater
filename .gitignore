@@ -1,0 +1,10 @@
+# build output
+dist/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# editor scratch
+*.swp
+*.log

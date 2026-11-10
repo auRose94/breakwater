@@ -1,0 +1,150 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Breakwater — Settings</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap" style="max-width: 860px; margin: 0 auto">
+      <h1>🛡️ Breakwater</h1>
+      <div class="muted">Filter the waves, keep the sea. Everything below stays on this device.</div>
+
+      <h2>AI provider</h2>
+      <div class="card">
+        <p class="muted">
+          Breakwater sends <strong>only the text being classified</strong> to the provider you configure here — never your
+          history, settings, feedback, or memory. Any OpenAI-compatible or Anthropic-compatible endpoint works, including
+          fully local ones.
+        </p>
+        <div class="row spread">
+          <select id="providerSelect" style="max-width: 320px"></select>
+          <div class="row">
+            <button id="addProvider">+ Add provider</button>
+            <button id="editProvider">Edit</button>
+            <button class="danger" id="delProvider">Remove</button>
+          </div>
+        </div>
+        <div id="providerForm" style="display: none; margin-top: 12px">
+          <label>Type</label>
+          <select id="pType">
+            <option value="openai">OpenAI-compatible (OpenAI, OpenRouter, Ollama, LM Studio…)</option>
+            <option value="anthropic">Anthropic-compatible (Anthropic API)</option>
+          </select>
+          <label>Name</label>
+          <input type="text" id="pLabel" placeholder="My provider" />
+          <label>Base URL</label>
+          <input type="text" id="pUrl" placeholder="https://api.openai.com/v1" />
+          <div class="muted" style="margin-top:4px">
+            Presets:
+            <a href="#" data-url="https://api.openai.com/v1">OpenAI</a> ·
+            <a href="#" data-url="https://api.anthropic.com">Anthropic</a> ·
+            <a href="#" data-url="https://openrouter.ai/api/v1">OpenRouter</a> ·
+            <a href="#" data-url="http://localhost:11434/v1">Ollama (local)</a> ·
+            <a href="#" data-url="http://localhost:1234/v1">LM Studio (local)</a>
+          </div>
+          <label>API key <span class="muted">(local endpoints usually need any non-empty string, e.g. "ollama")</span></label>
+          <input type="password" id="pKey" placeholder="sk-…" />
+          <label>Model <span class="muted">(a small fast model is plenty: e.g. gpt-4o-mini, claude-3-5-haiku-latest, llama3.1)</span></label>
+          <input type="text" id="pModel" placeholder="model-id" />
+          <label>Keep model loaded <span class="muted">(local engines: how long to keep it in memory, e.g. 30m · blank = engine default · -1 = never unload)</span></label>
+          <input type="text" id="pKeep" placeholder="30m" />
+          <div class="row" style="margin-top:12px">
+            <button class="primary" id="saveProvider">Save</button>
+            <button id="testProvider">Test connection</button>
+            <button id="warmupBtn">Load model now</button>
+            <span class="muted" id="providerMsg"></span>
+          </div>
+        </div>
+      </div>
+
+      <h2>What gets filtered, and how</h2>
+      <div class="card">
+        <p class="muted">
+          News <em>about</em> hostility is information — Breakwater never deletes it. Hostility <em>itself</em> is what gets
+          acted on. Tune each category below: off = ignore · warn = visible with a header · collapse = hidden, expandable ·
+          hide = replaced with a placeholder.
+        </p>
+        <table id="categoryTable"></table>
+        <div class="row" style="margin-top: 12px">
+          <label style="margin: 0">News about hostile events:</label>
+          <select id="newsMode" style="max-width: 220px">
+            <option value="allow">show normally</option>
+            <option value="warn">show with a "heavy content" header</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top: 10px">
+          <label style="margin: 0">Political fear-mongering ads:</label>
+          <select id="adPol" style="max-width: 160px">
+            <option value="hide">hide</option>
+            <option value="warn">warn</option>
+            <option value="allow">allow</option>
+          </select>
+          <label style="margin: 0">Military recruitment ads:</label>
+          <select id="adMil" style="max-width: 160px">
+            <option value="collapse">collapse</option>
+            <option value="warn">warn</option>
+            <option value="allow">allow</option>
+            <option value="hide">hide</option>
+          </select>
+        </div>
+        <label style="margin-top: 12px">Daily AI budget (characters sent, approx. cost guard)</label>
+        <input type="number" id="budget" min="10000" step="10000" />
+      </div>
+
+      <h2>Block / warn lists</h2>
+      <div class="card">
+        <p class="muted">
+          Seed lists ship deliberately small and every entry shows its reason. Paste larger lists (Shinigami Eyes exports,
+          community lists) as JSON: <code>[{"domain":"example.com","why":"…"}]</code> — or plain lines
+          <code>domain.com | why</code>.
+        </p>
+        <label>Block list</label>
+        <textarea id="blockList"></textarea>
+        <label>Warn list</label>
+        <textarea id="warnList"></textarea>
+        <div class="row" style="margin-top: 8px">
+          <button class="primary" id="saveLists">Save lists</button>
+          <span class="muted" id="listsMsg"></span>
+        </div>
+      </div>
+
+      <h2>Memory</h2>
+      <div class="card">
+        <p class="muted">
+          Every verdict and every 👍/👎 you give is remembered here, locally. Over time the filter learns
+          <em>your</em> line between "informing me" and "attacking me". "Distill" compresses your recent corrections into
+          durable lessons the AI reads before every classification.
+        </p>
+        <div class="row" style="margin-bottom: 10px">
+          <button class="primary" id="distill">Distill memory now</button>
+          <button id="dedupeMem">Clean duplicates</button>
+          <button id="exportMem">Export</button>
+          <button id="importMem">Import</button>
+          <button class="danger" id="wipeMem">Erase everything</button>
+          <input type="file" id="importFile" accept="application/json" style="display: none" />
+        </div>
+        <div class="muted" id="memStats" style="margin-bottom: 8px"></div>
+        <div class="muted" id="memMsg" style="margin-bottom: 8px"></div>
+        <table id="feedbackTable"></table>
+      </div>
+
+      <h2>Test console</h2>
+      <div class="card">
+        <p class="muted">Paste any text or URL and see exactly how it would be classified — a good way to build trust in the filter before you let it loose on your feeds.</p>
+        <textarea id="testText" placeholder="Paste a comment, a post, or a link…"></textarea>
+        <div class="row" style="margin-top: 8px">
+          <button class="primary" id="runTest">Classify</button>
+          <span class="muted" id="testMsg"></span>
+        </div>
+        <div id="testOut"></div>
+      </div>
+
+      <div class="muted" style="padding: 20px 0 40px">
+        <span id="versionLabel">Breakwater</span> — a community safety tool. It filters <strong>your own view only</strong>; it never
+        touches anyone else's feeds, and it never reports anything to anyone.
+      </div>
+    </div>
+    <script src="options.js"></script>
+  </body>
+</html>
