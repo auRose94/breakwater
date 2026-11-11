@@ -8,6 +8,14 @@
   </head>
   <body>
     <div class="wrap">
+      <div class="card" id="permBar" style="display: none; border-color: var(--warn)">
+        <strong style="color: var(--warn)">Site access is off</strong>
+        <div class="muted" style="margin: 4px 0 8px">
+          Firefox keeps website access off by default. Without it, no filtering or scanning can run.
+        </div>
+        <button class="primary" id="permBtn">Grant site access</button>
+      </div>
+
       <div class="card row spread">
         <div>
           <h1>Breakwater</h1>

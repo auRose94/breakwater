@@ -27,6 +27,32 @@
     return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
+  // Firefox MV3 starts extensions with host permissions UNGRANTED — no content scripts,
+  // no link scanning, no provider fetches. Chrome grants them at install. Detect and
+  // offer the one-click grant; without it the extension looks completely dead on Firefox.
+  async function checkPermissions() {
+    try {
+      const ok = await chrome.permissions.contains({ origins: ['<all_urls>'] });
+      $('permBar').style.display = ok ? 'none' : 'block';
+      return ok;
+    } catch {
+      $('permBar').style.display = 'none';
+      return true;
+    }
+  }
+
+  $('permBtn').addEventListener('click', async () => {
+    try {
+      const granted = await chrome.permissions.request({ origins: ['<all_urls>'] });
+      if (granted) {
+        await checkPermissions();
+        refresh();
+      }
+    } catch {
+      /* must run from a user gesture — this handler is one */
+    }
+  });
+
   async function refresh() {
     const { settings, budget } = await send({ type: 'bw.getConfig' });
 
@@ -129,5 +155,5 @@
     }
   }
 
-  refresh().catch(() => {});
+  checkPermissions().then(() => refresh()).catch(() => {});
 })();

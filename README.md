@@ -79,6 +79,12 @@ uses a background *page* (native DOMParser — the Chrome-only offscreen documen
 compiled out). Temporary add-ons reset when Firefox restarts; permanent installation
 needs AMO signing (roadmap — see below).
 
+> **Important on Firefox:** MV3 keeps website access **off by default** — without it,
+> no filtering, no scanning, nothing happens at all. The Breakwater popup detects this
+> and shows a **Grant site access** button (one click). You can also do it manually:
+> `about:addons` → Breakwater → **Permissions** → enable *Access your data for all
+> websites*.
+
 ## Connect an AI provider
 
 A **small, cheap, fast** model is plenty — this is classification, not poetry.
