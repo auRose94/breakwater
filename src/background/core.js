@@ -85,7 +85,13 @@ async function scheduleKeepAlive() {
   const provider = BW.settings.activeProvider(settings);
   const parsed = provider && provider.type === 'openai' ? BW.classifier.parseKeepAlive(provider.keepAlive) : null;
   if (!parsed) {
-    await chrome.alarms.clear('bw-keepalive').catch(() => {});
+    // Not every browser returns a promise from alarms.clear — guard the call, not just the result.
+    try {
+      const cleared = chrome.alarms.clear('bw-keepalive');
+      if (cleared && typeof cleared.catch === 'function') await cleared.catch(() => {});
+    } catch {
+      /* clearing is best-effort */
+    }
     return null;
   }
   // Pinned models need no refreshing, just one warm-up; otherwise ping at half the TTL.
@@ -134,11 +140,10 @@ async function handleMessage(msg, sender) {
     case 'bw.dedupeMemory':
       return BW.memory.dedupeFeedback();
 
-    case 'bw.getConfig':
-      return {
-        settings: await BW.settings.load(),
-        budget: await BW.classifier.budgetState(await BW.settings.load())
-      };
+    case 'bw.getConfig': {
+      const settings = await BW.settings.load();
+      return { settings, budget: await BW.classifier.budgetState(settings) };
+    }
 
     case 'bw.getLists': {
       await ensureCustomLists();
@@ -251,12 +256,30 @@ let customListsLoaded = null;
 
 async function ensureCustomLists() {
   if (!customListsLoaded) {
-    customListsLoaded = chrome.storage.local.get('customLists').then(({ customLists: cl }) => {
-      customLists = cl || { block: [], warn: [] };
-      BW.heuristics.setCustomLists(customLists);
-    });
+    customListsLoaded = chrome.storage.local
+      .get('customLists')
+      .then(({ customLists: cl }) => {
+        customLists = cl || { block: [], warn: [] };
+        BW.heuristics.setCustomLists(customLists);
+      })
+      .catch(() => {
+        // A failed read must not poison the cache — retry on the next classify.
+        customListsLoaded = null;
+      });
   }
   await customListsLoaded;
+}
+
+// Options saves custom lists straight to chrome.storage — without this listener the
+// worker keeps serving stale lists until it restarts (forever on Firefox's background page).
+if (chrome.storage && chrome.storage.onChanged) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.customLists) return;
+    const cl = changes.customLists.newValue || { block: [], warn: [] };
+    customLists = cl;
+    customListsLoaded = Promise.resolve();
+    BW.heuristics.setCustomLists(cl);
+  });
 }
 
 // Block an entire domain: adds to the user's block list (shown in Settings → lists),
@@ -272,11 +295,13 @@ async function blockSite(url, why) {
   await chrome.storage.local.set({ customLists });
   BW.heuristics.setCustomLists(customLists);
   const hash = await BW.util.sha256(url);
-  BW.memory.putVerdict(
-    hash,
-    { label: 'hide', score: 1, categories: ['site_block'], kind: 'site', reason: `You blocked ${domain}.`, source: 'feedback' },
-    { source: 'feedback' }
-  );
+  BW.memory
+    .putVerdict(
+      hash,
+      { label: 'hide', score: 1, categories: ['site_block'], kind: 'site', reason: `You blocked ${domain}.`, source: 'feedback' },
+      { source: 'feedback' }
+    )
+    .catch((e) => BW.util.log('verdict cache write failed:', e && e.message));
   return { domain, blocked: true };
 }
 
@@ -298,7 +323,7 @@ async function scanUrl(url, onStage) {
   const hv = BW.heuristics.domainVerdict(url);
   if (hv) {
     stage('list match');
-    BW.memory.putVerdict(hash, hv, { source: 'heuristic' });
+    BW.memory.putVerdict(hash, hv, { source: 'heuristic' }).catch(() => {});
     return { ...hv, url, cached: false };
   }
 
@@ -315,7 +340,7 @@ async function scanUrl(url, onStage) {
   const verdict = map.get('site') || { label: 'allow', score: 0, categories: [], kind: 'site', reason: 'unclassified', source: 'llm' };
   // Failure verdicts (provider error, no provider, budget) are NOT verdicts — don't cache them.
   if (verdict.source !== 'error' && verdict.source !== 'none') {
-    BW.memory.putVerdict(hash, verdict, { source: 'llm' });
+    BW.memory.putVerdict(hash, verdict, { source: 'llm' }).catch(() => {});
   }
   stage('done');
   return { ...verdict, url, title: extracted.title, cached: false };

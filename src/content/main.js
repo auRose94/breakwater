@@ -25,6 +25,15 @@
         }`
       );
       BW.scanner.start(adapter, settings);
+      // Live settings: pause toggles and policy changes must take effect on already-open
+      // pages, not just after a reload. The scanner re-reads BW._settings on every tick.
+      if (chrome.storage && chrome.storage.onChanged) {
+        chrome.storage.onChanged.addListener((changes, area) => {
+          if (area === 'local' && changes.settings && changes.settings.newValue) {
+            BW._settings = changes.settings.newValue;
+          }
+        });
+      }
     })
     .catch((e) => BW.util.log('could not reach background worker:', e && e.message));
 })(globalThis.BW = globalThis.BW || {});

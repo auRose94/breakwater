@@ -38,11 +38,20 @@
         url: c.url || ''
       }));
 
+      // If the request fails, un-mark the batch so the next mutation retries them —
+      // a stranded 'pending' would mean those items are never filtered again this page.
+      const releasePending = () => {
+        for (const c of fresh) {
+          if (c.el.isConnected && c.el.dataset.bw === 'pending') delete c.el.dataset.bw;
+        }
+      };
+
       chrome.runtime
         .sendMessage({ type: 'bw.classify', items: payload })
         .then((res) => {
           if (!res || !res.ok || !res.data) {
             BW.util.log('classify request failed:', res && res.error);
+            releasePending();
             return;
           }
           const counts = { allow: 0, warn: 0, collapse: 0, hide: 0 };
@@ -66,7 +75,10 @@
             `verdicts — ${counts.allow} allow, ${counts.warn} warn, ${counts.collapse} collapse, ${counts.hide} hide`
           );
         })
-        .catch((e) => BW.util.log('classify request failed:', e && e.message));
+        .catch((e) => {
+          BW.util.log('classify request failed:', e && e.message);
+          releasePending();
+        });
     }
   };
 })(globalThis.BW = globalThis.BW || {});
