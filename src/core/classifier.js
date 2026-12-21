@@ -53,7 +53,6 @@
     }
     // openai-compatible
     if (/\/chat\/completions$/.test(u)) return u;
-    if (/\/v\d+(\/.*)?$/.test(u) && /\/v\d+$/.test(u)) return u + '/chat/completions';
     if (/\/v\d+$/.test(u)) return u + '/chat/completions';
     return u + '/v1/chat/completions';
   }
@@ -150,7 +149,14 @@
           const retry = await fetch(url, { ...init, body: JSON.stringify(retryBody) });
           const retryText = await retry.text();
           if (!retry.ok) throw new Error(`provider ${retry.status}: ${BW.util.truncate(retryText, 300)}`);
-          return { data: JSON.parse(retryText) };
+          let retryData = null;
+          try {
+            retryData = retryText ? JSON.parse(retryText) : null;
+          } catch {
+            /* non-JSON 200 from a proxy — surface it like any other provider error */
+          }
+          if (!retryData) throw new Error(`provider 200: unparseable response ${BW.util.truncate(retryText, 300)}`);
+          return { data: retryData };
         }
         throw new Error(`provider ${res.status}: ${snippet}`);
       }
@@ -194,6 +200,9 @@
     if (!items.length) return results;
 
     const verdictFor = (v, item) => BW.settings.applyPolicy({ ...v }, settings);
+    // Cache writes are best-effort: a failed IDB write must never surface as an
+    // unhandled rejection in the service worker, and never blocks a verdict.
+    const remember = (p) => { p.catch((e) => BW.util.log('memory write failed:', e && e.message)); };
 
     // 1. hash + cache
     const pending = [];
@@ -210,7 +219,7 @@
     for (const it of pending) {
       if (cached[it._hash]) {
         results.set(it.id, verdictFor(cached[it._hash], it));
-        BW.memory.bumpVerdict(it._hash);
+        remember(BW.memory.bumpVerdict(it._hash));
         continue;
       }
       if (it.url) {
@@ -218,7 +227,7 @@
         if (hv) {
           const v = verdictFor(hv, it);
           results.set(it.id, v);
-          BW.memory.putVerdict(it._hash, hv, { source: 'heuristic' });
+          remember(BW.memory.putVerdict(it._hash, hv, { source: 'heuristic' }));
           continue;
         }
       }
@@ -230,7 +239,7 @@
       if (tv) {
         const v = verdictFor(tv, it);
         results.set(it.id, v);
-        BW.memory.putVerdict(it._hash, tv, { source: 'heuristic' });
+        remember(BW.memory.putVerdict(it._hash, tv, { source: 'heuristic' }));
         continue;
       }
       needLlm.push(it);
@@ -299,7 +308,7 @@
               );
               const v = BW.policy.parseVerdicts(r2, 1)[0];
               results.set(it.id, verdictFor(v, it));
-              BW.memory.putVerdict(it._hash, v, { source: 'llm' });
+              remember(BW.memory.putVerdict(it._hash, v, { source: 'llm' }));
             } catch {
               results.set(it.id, allowWithNote('provider error'));
             }
@@ -316,7 +325,7 @@
         results.set(it.id, verdictFor(v, it));
         // Never cache failures or omissions — a later attempt should get a fresh verdict.
         if (v.source !== 'error' && v.source !== 'llm-missing') {
-          BW.memory.putVerdict(it._hash, v, { source: 'llm' });
+          remember(BW.memory.putVerdict(it._hash, v, { source: 'llm' }));
         }
       });
     }

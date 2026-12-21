@@ -36,7 +36,9 @@
   ];
 
   // Explicit slurs / dehumanizing terms -> collapse WITHOUT an LLM call. Feedback can overturn.
-  const SLUR_RE = /\b(tr[a@]nn?y|troons?\b|shemales?\b|f[a4]gg?o?t?s?\b|retards?\b|kikes?\b|n[i1]gg?ers?\b|trannies)\b/i;
+  // The n-word forms require the geminated "gg" — a single-g match would also catch
+  // the country "Niger", and news about it must never be collapsed.
+  const SLUR_RE = /\b(tr[a@]nn?y|troons?\b|shemales?\b|f[a4]gg?o?t?s?\b|retards?\b|kikes?\b|n[i1]gg[ae]r?s?\b|trannies)\b/i;
 
   // Phrase triggers -> escalate to LLM only. Never act on these alone; context decides.
   const TRIGGER_RE = /\b(groomer|grooming|biological (male|female|man|woman)|gender ideolog(y|ist|s)|autogynephilia|rapid[- ]onset gender dysphoria|rogd|surgical mutilation|chemical castration|men in (women'?s?|female) (sports|bathrooms?|spaces)|protect women'?s? sports|transing|social contagion|mental illness.{0,30}(trans|gender))\b/i;

@@ -53,10 +53,16 @@
     // ---- verdict cache ---------------------------------------------------
     async getVerdicts(hashes) {
       const out = {};
-      for (const h of hashes) {
-        const verdict = await run('verdicts', 'readonly', (s) => s.get(h));
-        if (verdict && verdict.verdict) out[h] = verdict.verdict;
-      }
+      if (!hashes || !hashes.length) return out;
+      // One transaction for the whole batch — a transaction per hash was O(n) opens on every scan.
+      await run('verdicts', 'readonly', (s) => {
+        for (const h of hashes) {
+          const r = s.get(h);
+          r.onsuccess = () => {
+            if (r.result && r.result.verdict) out[h] = r.result.verdict;
+          };
+        }
+      });
       return out;
     },
 

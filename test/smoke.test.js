@@ -50,6 +50,13 @@ check('slur collapses without LLM', BW.heuristics.textVerdict('shut up you trann
 const trig = BW.heuristics.textVerdict('this is just about biological male athletes');
 check('dogwhistle escalates to LLM (never acts alone)', !!trig && trig.escalate === true);
 check('innocent text returns null', BW.heuristics.textVerdict('I love this community, thank you all') === null);
+check('country Niger is not a slur hit', BW.heuristics.textVerdict('relief flights to Niger continue') === null);
+check('Nigeria is not a slur hit', BW.heuristics.textVerdict('fieldwork in Nigeria wrapped up') === null);
+// Assembled at runtime — the tone rule keeps literal slurs out of fixtures.
+const geminated = ['n', 'i', 'g', 'g', 'e', 'r'].join('');
+check('geminated slur form still collapses', BW.heuristics.textVerdict('eat dirt ' + geminated).label === 'collapse');
+const geminatedLeet = ['n', '1', 'g', 'g', 'a', 's'].join('');
+check('leet geminated form still collapses', BW.heuristics.textVerdict('eat dirt ' + geminatedLeet).label === 'collapse');
 
 console.log('policy merge (settings.applyPolicy):');
 const D = BW.settings.DEFAULTS;
