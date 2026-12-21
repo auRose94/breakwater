@@ -143,6 +143,11 @@ lists, slur detection, and your imported lists act instantly, free, and offline.
 - **AI judgment is imperfect** and reflects the model you chose. A local model keeps
   the judgment on your hardware; a hosted model means trusting that host with the
   *text being classified* (nothing else is ever sent).
+- **Scanning is read-only, with one caveat.** A scan is an anonymous GET (no cookies,
+  no session, never a POST) and never interacts with the page — but if a link's URL
+  itself carries a one-time token (email confirmation, unsubscribe, password reset),
+  any reader consumes it, Breakwater included. Skip scanning tokenized links you
+  don't want actioned.
 - **Facebook/TikTok** are architecturally hostile to this (obfuscated DOMs, anti-tamper).
   They're scaffolded and coming in v0.2+.
 - **This is harm *reduction*, not safety.** It lowers the ambient dose of hostility; it

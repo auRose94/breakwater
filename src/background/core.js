@@ -306,7 +306,7 @@ async function blockSite(url, why) {
 }
 
 async function scanUrl(url, onStage) {
-  if (!/^https?:\/\//i.test(url || '')) throw new Error('only http(s) links can be scanned');
+  if (!BW.util.isScannableUrl(url)) throw new Error('only http(s) links can be scanned');
   await ensureCustomLists();
   const stage = (s, d) => onStage && onStage(s, d);
 

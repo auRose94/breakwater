@@ -32,7 +32,7 @@ https://github.com/auRose94/breakwater — public, community-facing.
 
 ## Non-negotiable workflow
 
-- **Tests green before every commit:** `node test/smoke.test.js` (49 checks) and
+- **Tests green before every commit:** `node test/smoke.test.js` (59 checks) and
   `node test/settings.test.js` (10). The prompt-compaction cap (system prompt < 3200
   chars) lives in the smoke suite — if you grow the prompt, justify and raise the cap
   deliberately.
@@ -47,7 +47,7 @@ https://github.com/auRose94/breakwater — public, community-facing.
 ## Commands
 
 ```bash
-node test/smoke.test.js          # 49 checks: policy, heuristics, merge, endpoints, memory keys
+node test/smoke.test.js          # 59 checks: policy, heuristics, merge, endpoints, memory keys, scan safety
 node test/settings.test.js       # 10 checks: settings-layer contract (mocked chrome.storage)
 node tools/build.js              # -> dist/breakwater-firefox/ (version-injected)
 find src -name '*.js' -exec node --check {} +   # syntax sweep (classic scripts, no bundler)

@@ -98,5 +98,23 @@ check('different action = different key', fk({ userAction: 'overturn', snippet: 
 check('different verdict = different key', fk({ verdictLabel: 'warn', snippet: 'https://x.example/a' }) !== k1);
 check('whitespace-only snippet differences collapse', fk({ snippet: '  same  ' }) === fk({ snippet: 'same' }));
 
+console.log('scan safety gate:');
+check('http is scannable', BW.util.isScannableUrl('http://example.com/x') === true);
+check('https is scannable', BW.util.isScannableUrl('https://example.com/x') === true);
+check('javascript: is rejected', BW.util.isScannableUrl('javascript:void(0)') === false);
+check('data: is rejected', BW.util.isScannableUrl('data:text/html,hi') === false);
+check('mailto: is rejected', BW.util.isScannableUrl('mailto:someone@example.com') === false);
+check('chrome: is rejected', BW.util.isScannableUrl('chrome://settings') === false);
+check('empty and null are rejected', BW.util.isScannableUrl('') === false && BW.util.isScannableUrl(null) === false);
+
+// Source-level contract pins: properties that must survive refactors of core.js.
+// A scan is an anonymous, GET-only read — it can never act as the user.
+console.log('scan privacy contract (source pins):');
+const fs = require('fs');
+const coreSrc = fs.readFileSync(require('path').join(__dirname, '..', 'src', 'background', 'core.js'), 'utf8');
+check('scan fetch omits user credentials', /credentials: 'omit'/.test(coreSrc));
+check('scan gate uses the tested pure function', /BW\.util\.isScannableUrl\(url\)/.test(coreSrc));
+check('page fetch never POSTs to the scanned site', !/fetchPageText[\s\S]*?method: 'POST'/.test(coreSrc.slice(coreSrc.indexOf('async function fetchPageText'), coreSrc.indexOf('async function extractHtml'))));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

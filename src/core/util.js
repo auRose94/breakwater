@@ -30,6 +30,13 @@
       return s.length > n ? s.slice(0, n - 1) + '…' : s;
     },
 
+    // Pure scan gate: only plain http(s) URLs may enter the scan pipeline. javascript:,
+    // data:, mailto:, chrome:, file: etc. are rejected before any fetch happens.
+    // Locked by test/smoke.test.js ("scan safety gate").
+    isScannableUrl(url) {
+      return /^https?:\/\//i.test(String(url || ''));
+    },
+
     hostnameOf(url) {
       try {
         return new URL(url).hostname.replace(/^www\./, '').toLowerCase();
