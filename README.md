@@ -118,6 +118,10 @@ lists, slur detection, and your imported lists act instantly, free, and offline.
 - **X/Twitter** — timeline posts, replies, and promoted posts (political fear ads and
   military recruitment ads get their own policy switches)
 - **Google Search** — Shinigami-style verdict badges on results
+- **Generic page scan (opt-in)** — reads any site's *own visible text*, block by block,
+  as you see it: news articles, blogs, forums, endless comment threads. Scanned as it
+  loads (infinite scroll included), never fetched link-by-link. Scope it to specific
+  domains or leave it on every site; budget guards included.
 - **Link scanner** — right-click any link → *Breakwater: scan this link* → a verdict
   card with the reason (also in the popup and the Settings test console)
 - **Memory** — verdict cache, your 👍/👎 history, mechanical domain lessons ("you've

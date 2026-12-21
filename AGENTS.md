@@ -32,8 +32,8 @@ https://github.com/auRose94/breakwater — public, community-facing.
 
 ## Non-negotiable workflow
 
-- **Tests green before every commit:** `node test/smoke.test.js` (59 checks) and
-  `node test/settings.test.js` (10). The prompt-compaction cap (system prompt < 3200
+- **Tests green before every commit:** `node test/smoke.test.js` (70 checks) and
+  `node test/settings.test.js` (11). The prompt-compaction cap (system prompt < 3200
   chars) lives in the smoke suite — if you grow the prompt, justify and raise the cap
   deliberately.
 - **Version:** bump `manifest.json` only. `tools/build.js` injects it into the Firefox
@@ -47,7 +47,7 @@ https://github.com/auRose94/breakwater — public, community-facing.
 ## Commands
 
 ```bash
-node test/smoke.test.js          # 59 checks: policy, heuristics, merge, endpoints, memory keys, scan safety
+node test/smoke.test.js          # 70 checks: policy, heuristics, merge, endpoints, memory keys, generic scan, scan safety
 node test/settings.test.js       # 10 checks: settings-layer contract (mocked chrome.storage)
 node tools/build.js              # -> dist/breakwater-firefox/ (version-injected)
 find src -name '*.js' -exec node --check {} +   # syntax sweep (classic scripts, no bundler)
@@ -78,8 +78,10 @@ src/offscreen/    Chromium-only DOMParser context (Firefox builds exclude it —
                   `typeof DOMParser`).
 src/content/      scanner.js (MutationObserver engine) + ui.js (shadow-DOM banners,
                   one-shot feedback buttons) + main.js (adapter resolve + start).
-src/adapters/     One file per site. ALL DOM selectors live at the top of each adapter —
-                  when a platform redesigns, the fix is a one-line edit there.
+src/adapters/     One file per site + generic.js (site-agnostic page-text scan). ALL DOM
+                  selectors live at the top of each adapter — when a platform redesigns,
+                  the fix is a one-line edit there. generic.js keeps its decisions pure
+                  (selectBlocks/domainAllowed) so they're unit-testable without a DOM.
 src/ui/           popup + options (classic scripts, no framework).
 ```
 
@@ -126,12 +128,13 @@ src/ui/           popup + options (classic scripts, no framework).
 
 ## Current state / roadmap
 
-Done: YouTube/X/Google adapters, link scanner with live stage streaming (runtime ports,
+Done: YouTube/X/Google adapters, generic page-scan adapter (opt-in, any http(s) site,
+infinite-scroll aware), link scanner with live stage streaming (runtime ports,
 `bw-scan:<id>`), block-site with scan-first confirm, Ollama warm-up + keep-alive pinning,
 memory dedupe + stats, per-category policy matrix, cross-browser build.
 
 Open: Firefox live verification (grant-flow + overlay injection), Facebook/TikTok
-adapters (hostile DOMs — scaffolded for v0.2), AMO signing for permanent Firefox
+adapters (hostile DOMs — scaffolded, next up), AMO signing for permanent Firefox
 installs, opt-in community label sharing (v0.3 — hash-based, moderated, never tied to
 identity), Google-results auto-scan.
 

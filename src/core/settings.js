@@ -4,8 +4,13 @@
 
   const DEFAULTS = {
     paused: false,
-    // Per-site enable switches. facebook/tiktok arrive in v0.2 (adapters are stubs today).
-    sites: { youtube: true, x: true, google: true, facebook: false, tiktok: false },
+    // Per-site enable switches. facebook/tiktok arrive later (adapters are stubs today).
+    // generic = opt-in page-text scanning of any site (see genericScan below).
+    sites: { youtube: true, x: true, google: true, facebook: false, tiktok: false, generic: false },
+    // Generic page scan: reads the page's own visible text, block by block, as the user
+    // sees it. domains: empty allowlist = every site; non-empty = only those (www/subdomains ok).
+    // minChars/maxBlocks are the budget guards for endless feeds.
+    genericScan: { minChars: 40, maxBlocks: 60, domains: [] },
     providers: [], // [{id, type:'openai'|'anthropic', label, baseUrl, apiKey, model}]
     activeProviderId: null,
     // Rough daily cap on characters sent to the classifier API (cost guard). Heuristics still run when exceeded.

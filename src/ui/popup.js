@@ -75,7 +75,7 @@
     $('budgetText').textContent = budget.exceeded ? 'AI budget reached — heuristics only' : `AI budget ${pct}%`;
 
     const siteRows = [];
-    for (const site of ['youtube', 'x', 'google']) {
+    for (const site of ['youtube', 'x', 'google', 'generic']) {
       const on = settings.sites[site];
       siteRows.push(`<button data-site="${site}" style="border-color:${on ? 'var(--accent)' : 'var(--border)'}">${on ? '●' : '○'} ${site}</button>`);
     }

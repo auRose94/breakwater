@@ -98,6 +98,23 @@ check('different action = different key', fk({ userAction: 'overturn', snippet: 
 check('different verdict = different key', fk({ verdictLabel: 'warn', snippet: 'https://x.example/a' }) !== k1);
 check('whitespace-only snippet differences collapse', fk({ snippet: '  same  ' }) === fk({ snippet: 'same' }));
 
+console.log('generic page scan (pure layers):');
+require('../src/adapters/generic.js');
+const sel = BW.generic.selectBlocks;
+const blk = (text, extra) => ({ el: null, text, skipZone: false, nested: false, ...extra });
+check('min chars floor drops short blocks', sel([blk('too short'), blk('x'.repeat(45))], { minChars: 40 }).length === 1);
+check('skip zones are never scanned', sel([blk('x'.repeat(45), { skipZone: true })], { minChars: 40 }).length === 0);
+check('innermost wins: nested outer blocks dropped', sel([blk('x'.repeat(45), { nested: true }), blk('y'.repeat(45))], { minChars: 40 }).length === 1);
+check('max blocks caps a pass (budget guard)', sel([blk('a'.repeat(45)), blk('b'.repeat(45)), blk('c'.repeat(45))], { minChars: 40, maxBlocks: 2 }).length === 2);
+check('document order preserved', sel([blk('a'.repeat(45)), blk('b'.repeat(45))], { minChars: 40 }).map((c) => c.text[0]).join('') === 'ab');
+const dom = (domains) => ({ genericScan: { domains } });
+check('empty allowlist = every site', BW.generic.domainAllowed(dom([]), 'anything.example') === true);
+check('exact domain allowed', BW.generic.domainAllowed(dom(['news.example']), 'news.example') === true);
+check('subdomains of allowed domain', BW.generic.domainAllowed(dom(['news.example']), 'm.news.example') === true);
+check('www-insensitive', BW.generic.domainAllowed(dom(['news.example']), 'www.NEWS.example') === true);
+check('other domains rejected', BW.generic.domainAllowed(dom(['news.example']), 'notnews.example.org') === false);
+check('generic adapter off unless sites.generic', BW.adapterGeneric.enabled({ sites: { generic: false } }) === false && BW.adapterGeneric.enabled({ sites: { generic: true } }) === true);
+
 console.log('scan safety gate:');
 check('http is scannable', BW.util.isScannableUrl('http://example.com/x') === true);
 check('https is scannable', BW.util.isScannableUrl('https://example.com/x') === true);

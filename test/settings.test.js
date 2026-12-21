@@ -42,6 +42,7 @@ function check(name, cond, extra) {
   check('load returns settings object with providers array', Array.isArray(s1.providers));
   check('load includes defaults (categories, ads)', !!(s1.categories && s1.ads));
   check('firstRun defaults true', s1.firstRun === true);
+  check('generic page scan off by default', s1.sites.generic === false && s1.genericScan.minChars === 40 && Array.isArray(s1.genericScan.domains));
 
   // The exact call the options page boot makes on a fresh install:
   const s2 = await BW.settings.patch({ firstRun: false });

@@ -189,6 +189,35 @@
     settings = await send({ type: 'bw.setSettings', patch: { budgetCharsPerDay: Number(e.target.value) || 300000 } });
   };
 
+  // ---- generic page scan ---------------------------------------------------
+  $('saveGeneric').onclick = async () => {
+    const domains = $('genericDomains').value
+      .split('\n')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    settings = await send({
+      type: 'bw.setSettings',
+      patch: {
+        sites: { generic: $('genericEnabled').checked },
+        genericScan: {
+          domains,
+          minChars: Number($('genericMinChars').value) || 40,
+          maxBlocks: Number($('genericMaxBlocks').value) || 60
+        }
+      }
+    });
+    $('genericMsg').textContent = 'saved — applies on the next page load';
+    setTimeout(() => ($('genericMsg').textContent = ''), 4000);
+  };
+
+  function renderGeneric() {
+    const g = (settings && settings.genericScan) || {};
+    $('genericEnabled').checked = !!(settings && settings.sites && settings.sites.generic);
+    $('genericDomains').value = (g.domains || []).join('\n');
+    $('genericMinChars').value = g.minChars || 40;
+    $('genericMaxBlocks').value = g.maxBlocks || 60;
+  }
+
   // ---- lists ---------------------------------------------------------------
   let BW_LISTS = { block: [], warn: [] };
 
@@ -350,6 +379,7 @@
     $('versionLabel').textContent = `Breakwater v${chrome.runtime.getManifest().version}`;
     renderProviders();
     renderCategories();
+    renderGeneric();
     renderLists();
     renderFeedback();
     renderStats();

@@ -92,6 +92,33 @@
         <input type="number" id="budget" min="10000" step="10000" />
       </div>
 
+      <h2>Generic page scan <span class="muted">(opt-in)</span></h2>
+      <div class="card">
+        <p class="muted">
+          Reads a page's <strong>own visible text</strong> — block by block, exactly as you see it — on sites without a tuned
+          adapter: news sites, blogs, forums, endless comment threads. New content is scanned as it loads (infinite scroll
+          included); nothing is ever fetched link-by-link. The same rules apply everywhere: news <em>about</em> hostility is
+          never hidden, every banner is expandable, and 👎 teaches the filter. Off by default — arbitrary pages burn budget.
+        </p>
+        <label style="margin-top:4px"><input type="checkbox" id="genericEnabled" /> Enable generic page scan</label>
+        <label>Only on these domains <span class="muted">(one per line, e.g. a news site; blank = every site without a tuned adapter)</span></label>
+        <textarea id="genericDomains" placeholder="example.news&#10;another.org" style="min-height:70px"></textarea>
+        <div class="row">
+          <div>
+            <label>Min chars per block</label>
+            <input type="number" id="genericMinChars" min="10" step="10" style="max-width:120px" />
+          </div>
+          <div>
+            <label>Max blocks per pass <span class="muted">(budget guard)</span></label>
+            <input type="number" id="genericMaxBlocks" min="5" step="5" style="max-width:120px" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" id="saveGeneric">Save</button>
+          <span class="muted" id="genericMsg"></span>
+        </div>
+      </div>
+
       <h2>Block / warn lists</h2>
       <div class="card">
         <p class="muted">

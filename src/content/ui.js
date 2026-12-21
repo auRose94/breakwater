@@ -101,12 +101,15 @@
   }
 
   // mode: 'warn' | 'collapse' | 'hide'
-  // contentEls: elements to hide when collapse/hide. anchor: where the banner goes (inserted first).
+  // contentEls: elements to hide when collapse/hide. anchor: where the banner goes.
+  // opts.insertBefore: place the banner directly before this element (inside anchor)
+  // instead of at the top — the generic adapter uses it to sit next to a text block.
   BW.ui = {
-    attach(anchor, mode, verdict, meta, contentEls) {
+    attach(anchor, mode, verdict, meta, contentEls, opts) {
       BW.util.log('banner:', mode, '|', (verdict.categories || []).join(','), '|', verdict.reason || '');
       const banner = buildBanner(mode, verdict, meta);
-      anchor.insertBefore(banner, anchor.firstChild);
+      const before = (opts && opts.insertBefore) || anchor.firstChild;
+      anchor.insertBefore(banner, before);
       const show = () => (contentEls || []).forEach((el) => (el.style.display = ''));
       const stow = () => (contentEls || []).forEach((el) => (el.style.display = 'none'));
 
